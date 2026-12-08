@@ -1,8 +1,9 @@
 ---
-title: "Technical Project report— Chance quality by build-up action(xG Analytics)"
+title: "Project: xGAnalytics"
 author: "Dhruv Rajpal"
 ---
 
+# **Technical Project report— Chance quality by build-up action**
 
 # **Executive Summary & Research Motivation**
 
