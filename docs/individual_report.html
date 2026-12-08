@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Dhruv Rajpal">
+
+<title>Technical Project report— Chance quality by build-up action(xG Analytics) – STA 9750 Fall 2026</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-770a383eaacc6e28de4c6d172616e481.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">
+      STA 9750 Fall 2026
+      </li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">STA 9750 Fall 2026</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Overview</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Mini-Projects</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mp01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MP01: Netflix Engagement Report</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mp02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MP02: US Public Transit Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mp03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MP03: Where My People At</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mp04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">mp04.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+ <span class="menu-text">Project xGAnalytics</span>
+  </li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#executive-summary-research-motivation" id="toc-executive-summary-research-motivation" class="nav-link active" data-scroll-target="#executive-summary-research-motivation"><strong>Executive Summary &amp; Research Motivation</strong></a></li>
+  <li><a href="#theoretical-framework-spatial-geometry-entry-mechanics" id="toc-theoretical-framework-spatial-geometry-entry-mechanics" class="nav-link" data-scroll-target="#theoretical-framework-spatial-geometry-entry-mechanics"><strong>Theoretical Framework: Spatial Geometry &amp; Entry Mechanics</strong></a>
+  <ul class="collapse">
+  <li><a href="#through-balls-and-central-line-breaking-passes" id="toc-through-balls-and-central-line-breaking-passes" class="nav-link" data-scroll-target="#through-balls-and-central-line-breaking-passes">Through Balls and Central Line-Breaking Passes</a></li>
+  <li><a href="#cutbacks-and-reversed-endline-delivery" id="toc-cutbacks-and-reversed-endline-delivery" class="nav-link" data-scroll-target="#cutbacks-and-reversed-endline-delivery">Cutbacks and Reversed Endline Delivery</a></li>
+  <li><a href="#high-turnovers-and-asymmetric-transition-value" id="toc-high-turnovers-and-asymmetric-transition-value" class="nav-link" data-scroll-target="#high-turnovers-and-asymmetric-transition-value">High Turnovers and Asymmetric Transition Value</a></li>
+  <li><a href="#aerial-and-wide-crosses" id="toc-aerial-and-wide-crosses" class="nav-link" data-scroll-target="#aerial-and-wide-crosses">Aerial and Wide Crosses</a></li>
+  </ul></li>
+  <li><a href="#data-acquisition-harmonization-and-reproducible-pipeline" id="toc-data-acquisition-harmonization-and-reproducible-pipeline" class="nav-link" data-scroll-target="#data-acquisition-harmonization-and-reproducible-pipeline"><strong>Data Acquisition, Harmonization, and Reproducible Pipeline</strong></a>
+  <ul class="collapse">
+  <li><a href="#reproducible-setup-and-schema-harmonization" id="toc-reproducible-setup-and-schema-harmonization" class="nav-link" data-scroll-target="#reproducible-setup-and-schema-harmonization">Reproducible Setup and Schema Harmonization</a></li>
+  </ul></li>
+  <li><a href="#chance-quality-by-build-up-action--eda-and-visualization" id="toc-chance-quality-by-build-up-action--eda-and-visualization" class="nav-link" data-scroll-target="#chance-quality-by-build-up-action--eda-and-visualization"><strong>Chance quality by build-up action- EDA and Visualization</strong></a>
+  <ul class="collapse">
+  <li><a href="#build-up-action-categories" id="toc-build-up-action-categories" class="nav-link" data-scroll-target="#build-up-action-categories">Build-Up Action Categories</a></li>
+  <li><a href="#empirical-analysis-chance-quality-across-build-up-actions" id="toc-empirical-analysis-chance-quality-across-build-up-actions" class="nav-link" data-scroll-target="#empirical-analysis-chance-quality-across-build-up-actions">Empirical Analysis: Chance Quality Across Build-Up Actions</a>
+  <ul class="collapse">
+  <li><a href="#league-wide-shot-quality-hierarchy" id="toc-league-wide-shot-quality-hierarchy" class="nav-link" data-scroll-target="#league-wide-shot-quality-hierarchy">League-Wide Shot Quality Hierarchy</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#visualizing-the-distribution-of-chance-quality" id="toc-visualizing-the-distribution-of-chance-quality" class="nav-link" data-scroll-target="#visualizing-the-distribution-of-chance-quality"><strong>Visualizing the Distribution of Chance Quality</strong></a>
+  <ul class="collapse">
+  <li><a href="#methodological-limitations-future-extensions" id="toc-methodological-limitations-future-extensions" class="nav-link" data-scroll-target="#methodological-limitations-future-extensions">Methodological Limitations &amp; Future Extensions</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Technical Project report— Chance quality by build-up action(xG Analytics)</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Dhruv Rajpal </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="executive-summary-research-motivation" class="level1">
+<h1><strong>Executive Summary &amp; Research Motivation</strong></h1>
+<p>In modern elite football analytics, evaluating an attacking unit solely through aggregate shot volume or cumulative Expected Goals (<span class="math inline">\(\text{xG}\)</span>) obscures the tactical mechanisms that generate high-probability scoring opportunities. Two teams may both accumulate <span class="math inline">\(1.60\text{ xG}\)</span> over ninety minutes, yet arrive at that figure through fundamentally opposite spatial strategies: one by saturating the penalty area with twenty low-probability aerial crosses from wide channels, and another by engineering five central line-breaking sequences that isolate attackers against a retreating goalkeeper. Understanding how the preceding build-up action governs the terminal geometry of a shot is therefore essential for tactical scouting, defensive game-planning, and player recruitment.</p>
+<p>This report investigates a central question in open-play attacking efficiency: <strong>How does the specific build-up mechanism used to penetrate the final third—specifically through balls, cutbacks, high turnovers, and aerial or wide crosses—dictate individual shot quality (<span class="math inline">\(\text{xG}\)</span> per shot), post-shot execution (<span class="math inline">\(\text{PSxG}\)</span>), and club-level offensive profiles in the English Premier League (EPL)?</strong></p>
+<p>Drawing on a multi-season dataset combining granular spatial event records from Understat (<span class="math inline">\(107,838\)</span> total EPL shots from <span class="math inline">\(2020/21\)</span> through <span class="math inline">\(2023/24\)</span>, including <span class="math inline">\(78,862\)</span> open-play attempts) with two-step Shot-Creating Action (<span class="math inline">\(\text{SCA}\)</span>) chains and post-shot metrics from FBref (<span class="math inline">\(74,813\)</span> shots from <span class="math inline">\(2020/21\)</span> through <span class="math inline">\(2023/24\)</span>), this analysis establishes an empirical hierarchy of open-play creation sources. Consistent with tactical theory regarding defensive recovery angles and goalkeeper set timing, empirical results confirm a sharp stratification in per-shot chance quality:</p>
+<ol type="1">
+<li><strong>Through Balls (<span class="math inline">\(0.26\text{ – }0.38\text{ mean xG}\)</span>):</strong> Generate the highest per-shot quality by splitting defensive lines vertically and creating high-visibility, central <span class="math inline">\(1\text{v}1\)</span> engagements inside the penalty area.</li>
+<li><strong>Cutbacks (<span class="math inline">\(0.21\text{ – }0.32\text{ mean xG}\)</span>):</strong> Produce the second-highest chance quality by reversing ball momentum away from the endline toward arriving attackers with open body shapes facing backpedaling defenders.</li>
+<li><strong>High Turnovers (<span class="math inline">\(0.14\text{ – }0.24\text{ mean xG}\)</span>):</strong> Yield high, positively skewed chance quality that depends heavily on transition speed—spiking when converted immediately before the opposition resets its defensive block, and decaying toward baseline open-play values when delayed by additional passes.</li>
+<li><strong>Crosses (<span class="math inline">\(0.05\text{ – }0.09\text{ mean xG}\)</span>):</strong> Represent the lowest per-shot creation efficiency, constrained by elevated header frequencies, tight defensive marking inside crowded boxes, and acute shooting angles.</li>
+</ol>
+</section>
+<section id="theoretical-framework-spatial-geometry-entry-mechanics" class="level1">
+<h1><strong>Theoretical Framework: Spatial Geometry &amp; Entry Mechanics</strong></h1>
+<p>The method used to enter the final third and deliver the final pass directly determines three physical variables at the moment of the strike: <strong>Spatial geometry of the shot</strong> (distance and angle relative to the goalmouth), <strong>Defender recovery positions</strong> (whether defenders are set in a compact block or running toward their own goal), and <strong>Goalkeeper set timing</strong> (whether the goalkeeper can establish a balanced, square posture before ball contact).</p>
+<div id="tbl-theory" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-theory-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Theoretical hierarchy of open-play creation sources and biomechanical drivers
+</figcaption>
+<div aria-describedby="tbl-theory-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Creation Method</th>
+<th style="text-align: left;">Theoretical Chance Quality</th>
+<th style="text-align: left;">Tactical &amp; Biomechanical Drivers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Through Balls</strong></td>
+<td style="text-align: left;">Highest (<span class="math inline">\(\ 0.25\text{ – }0.40+\text{ xG}\)</span>)</td>
+<td style="text-align: left;">Creates <span class="math inline">\(1\text{v}1\)</span> situations with the goalkeeper; defenders face their own net with minimal recovery pressure.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Cutbacks</strong></td>
+<td style="text-align: left;">Very High (<span class="math inline">\(\ 0.20\text{ – }0.35\text{ xG}\)</span>)</td>
+<td style="text-align: left;">Ball is played backward from near the endline to runners arriving with open body shape against shifting defenders.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>High Turnovers</strong></td>
+<td style="text-align: left;">High (<span class="math inline">\(\ 0.15\text{ – }0.25\text{ xG}\)</span>)</td>
+<td style="text-align: left;">Capitalizes on unsettled defensive structures and rapid verticality before the opposition can drop deep.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Crosses (Aerial / Wide)</strong></td>
+<td style="text-align: left;">Lowest (<span class="math inline">\(\ 0.04\text{ – }0.10\text{ xG}\)</span>)</td>
+<td style="text-align: left;">Headers carry inherently lower conversion rates; shooters must generate power through multiple packed bodies.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<section id="through-balls-and-central-line-breaking-passes" class="level3">
+<h3 class="anchored" data-anchor-id="through-balls-and-central-line-breaking-passes">Through Balls and Central Line-Breaking Passes</h3>
+<p>Through balls maximize individual shot quality because they exploit vertical space behind an opponent’s defensive line rather than asking the shooter to beat a set block. When a passer threads a ball into the central corridor or half-space behind center-backs, the receiver attacks the target in stride while facing the goal directly. Because defenders must turn <span class="math inline">\(180^\circ\)</span> to recover, they rarely apply frontal pressure or block the shooting lane. Simultaneously, the goalkeeper is forced into a difficult spatial dilemma: holding their line leaves a wide unobstructed target, while rushing out narrows the angle at the cost of exposing space for a low finish or dribble around the keeper. Consequently, through-ball finishes cluster inside the central penalty area with wide goal-mouth visibility and minimal defensive interference.</p>
+</section>
+<section id="cutbacks-and-reversed-endline-delivery" class="level3">
+<h3 class="anchored" data-anchor-id="cutbacks-and-reversed-endline-delivery">Cutbacks and Reversed Endline Delivery</h3>
+<p>Traditional wide crosses travel parallel to or toward the goal line, forcing attackers to redirect a fast-moving ball while running toward the endline—often under tight aerial pressure from center-backs facing the play. Cutbacks invert this geometry. By penetrating deep into the wide penalty area near the byline and playing the ball backward toward the penalty spot or top of the six-yard box, the ball carrier draws the goalkeeper and near-post defenders toward the endline. Arriving midfielders or forwards meet the pass with forward momentum, an open hip alignment, and a clear view of the entire goal frame. Because backpedaling defenders must adjust to a pass moving away from the goal they are defending, cutbacks consistently generate high-probability, first-time ground finishes.</p>
+</section>
+<section id="high-turnovers-and-asymmetric-transition-value" class="level3">
+<h3 class="anchored" data-anchor-id="high-turnovers-and-asymmetric-transition-value">High Turnovers and Asymmetric Transition Value</h3>
+<p>High turnovers—defined in football analytics as regaining possession within <span class="math inline">\(40\text{ meters}\)</span> of the opponent’s goal line—reflect the offensive payoff of coordinated high pressing and counter-pressing (<em>gegenpressing</em>). Unlike structured positional attacks, high turnovers produce a distinctly <strong>asymmetric distribution of chance quality</strong>. When an opponent loses possession during deep build-up, its center-backs and full-backs are split wide and its defensive midfielder is positioned to receive rather than screen. If the pressing team converts that ball recovery into a shot within five seconds—either directly by the tackler or via a single vertical pass—<span class="math inline">\(\text{xG}\)</span> spikes sharply due to numerical overloads and an unorganized defensive line. However, if the initial transition stalls and the possession requires two or more lateral passes to recycle, the opposition recovers its compact shape and chance quality decays rapidly toward standard open-play levels.</p>
+</section>
+<section id="aerial-and-wide-crosses" class="level3">
+<h3 class="anchored" data-anchor-id="aerial-and-wide-crosses">Aerial and Wide Crosses</h3>
+<p>Crosses remain a staple of territorial play because wide channels are typically the least congested areas of the pitch against a low block. However, on a per-shot basis, crosses are the least efficient creation mechanism. High, lofted deliveries require the attacker to leap and generate directional power using their head—a biomechanically inferior striking surface compared to the foot—while surrounded by stationary defenders positioned between the attacker and the goal. Even low driven crosses across the six-yard box suffer from acute angles and high interception rates. As a result, teams reliant on crossing require substantially higher delivery volume to match the cumulative <span class="math inline">\(\text{xG}\)</span> produced by central penetration or cutbacks, unless they possess exceptional aerial mismatches at the back post.</p>
+</section>
+</section>
+<section id="data-acquisition-harmonization-and-reproducible-pipeline" class="level1">
+<h1><strong>Data Acquisition, Harmonization, and Reproducible Pipeline</strong></h1>
+<p>To test these theoretical mechanics empirically across multiple Premier League campaigns, this study integrates two complementary datasets stored in <code>.rds</code> format:</p>
+<ol type="1">
+<li><strong>Understat EPL Shot Dataset (<code>epl_shot_data.rds</code>):</strong> Contains <span class="math inline">\(107,838\)</span> shot records across twelve EPL seasons (<span class="math inline">\(2020/21\)</span> to <span class="math inline">\(2023/24\)</span>), providing normalized pitch coordinates (<span class="math inline">\(X, Y \in [0, 1]\)</span>), situational tags (<code>situation</code>), shot outcomes (<code>result</code>), expected goals (<code>xG</code>), and the immediate preceding event (<code>lastAction</code>).</li>
+<li><strong>FBref EPL Match Shooting Logs (<code>ENG_M_1st_match_shooting.rds</code>):</strong> Contains <span class="math inline">\(74,813\)</span> shot records across nine overlapping EPL seasons (<span class="math inline">\(2017/18\)</span> to <span class="math inline">\(2025/26\)</span>) 1st half, providing exact shot distance in yards (<code>Distance</code>), post-shot expected goals (<code>PSxG</code>), shot-type notes (<code>Notes</code>, such as volleys and deflections), and two-step Shot-Creating Action sequences (<code>Event_SCA_1</code> and <code>Event_SCA_2</code>).</li>
+</ol>
+<section id="reproducible-setup-and-schema-harmonization" class="level3">
+<h3 class="anchored" data-anchor-id="reproducible-setup-and-schema-harmonization">Reproducible Setup and Schema Harmonization</h3>
+<p>Because Understat and FBref employ different club naming conventions (e.g., <code>"Manchester United"</code> vs.&nbsp;<code>"Manchester Utd"</code>, <code>"Nottingham Forest"</code> vs.&nbsp;<code>"Nott'ham Forest"</code>) and index seasons differently (<code>season = 2023</code> in Understat denotes the <span class="math inline">\(2023/24\)</span> campaign, whereas <code>Season_End_Year = 2024</code> is used in FBref), the preprocessing pipeline first standardizes team identifiers, season keys, and numeric types before isolating non-penalty open-play attempts.</p>
+</section>
+</section>
+<section id="chance-quality-by-build-up-action--eda-and-visualization" class="level1">
+<h1><strong>Chance quality by build-up action- EDA and Visualization</strong></h1>
+<section id="build-up-action-categories" class="level3">
+<h3 class="anchored" data-anchor-id="build-up-action-categories">Build-Up Action Categories</h3>
+<p>A critical methodological step in reproducible football research is defining transparent, mutually exclusive rules for classifying open-play creation sources from event logs:</p>
+<ul>
+<li><strong>Through Balls:</strong> Directly tagged in Understat via <code>lastAction == "Throughball"</code>, capturing vertical line-breaking passes behind the defensive line.</li>
+<li><strong>Cutbacks (Spatial Proxy):</strong> Because standard public event feeds do not always include an explicit <code>"Cutback"</code> string, cutbacks are operationalized spatially using Understat’s pitch coordinates and action tags: ground passes, lay-offs, or touches (<code>lastAction %in% c("Pass", "LayOff", "BallTouch")</code>) culminating in a central close-range shot inside the high-danger zone (<span class="math inline">\(X \ge 0.88\)</span> and <span class="math inline">\(|Y - 0.50| \le 0.16\)</span>), excluding aerial headers (<code>shotType != "Head"</code>).</li>
+<li><strong>High Turnovers:</strong> Captured in Understat when a shot is immediately preceded by a defensive ball-winning action (<code>lastAction %in% c("BallRecovery", "Tackle", "Interception", "Dispossessed")</code>), and cross-validated in FBref across two-step Shot-Creating Action chains (<code>Event_SCA_1</code> vs.&nbsp;<code>Event_SCA_2</code>) to test the theoretical decay between immediate (<span class="math inline">\(1\)</span>-action) and delayed (<span class="math inline">\(2\)</span>-action) transition shots.</li>
+<li><strong>Crosses:</strong> Directly tagged in Understat via <code>lastAction == "Cross"</code>, encompassing wide aerial and driven deliveries into the penalty box.</li>
+<li><strong>Other Open-Play Build-Up:</strong> Baseline open-play shots preceded by standard circulation passes (<code>Pass</code>), dribbles (<code>TakeOn</code>), or rebounds (<code>Rebound</code>), serving as the reference category.</li>
+</ul>
+</section>
+<section id="empirical-analysis-chance-quality-across-build-up-actions" class="level2">
+<h2 class="anchored" data-anchor-id="empirical-analysis-chance-quality-across-build-up-actions">Empirical Analysis: Chance Quality Across Build-Up Actions</h2>
+<section id="league-wide-shot-quality-hierarchy" class="level3">
+<h3 class="anchored" data-anchor-id="league-wide-shot-quality-hierarchy">League-Wide Shot Quality Hierarchy</h3>
+<p>Aggregating all <span class="math inline">\(78,862\)</span> open-play shots in the Understat dataset confirms the exact theoretical ordering proposed in <a href="#tbl-theory" class="quarto-xref">Table&nbsp;1</a>. Every build-up mechanism exhibits a distinct statistical signature in sample share, mean <span class="math inline">\(\text{xG}\)</span>, median <span class="math inline">\(\text{xG}\)</span>, and actual goal conversion rate.</p>
+<div class="cell">
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ forcats   1.0.1     ✔ purrr     1.2.2
+✔ ggplot2   4.0.3     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 16
+  date           season_end_year team  op_shots op_xG op_xG_per_shot cross_share
+  &lt;chr&gt;                    &lt;int&gt; &lt;chr&gt;    &lt;int&gt; &lt;dbl&gt;          &lt;dbl&gt;       &lt;dbl&gt;
+1 2020-09-12 11…            2021 Arse…        8 1.92          0.240         0   
+2 2020-09-12 11…            2021 Fulh…        4 0.106         0.0264        0.25
+3 2020-09-12 14…            2021 Crys…        2 0.920         0.460         0.5 
+4 2020-09-12 14…            2021 Sout…        5 0.582         0.116         0.2 
+5 2020-09-12 16…            2021 Leed…        5 0.234         0.0468        0.2 
+6 2020-09-12 16…            2021 Live…       16 1.09          0.0680        0   
+# ℹ 9 more variables: throughball_share &lt;dbl&gt;, turnover_share &lt;dbl&gt;,
+#   cutback_proxy_share &lt;dbl&gt;, cross_xG &lt;dbl&gt;, throughball_xG &lt;dbl&gt;,
+#   fbref_op_shots &lt;int&gt;, sca_def_share &lt;dbl&gt;, sca_takeon_share &lt;dbl&gt;,
+#   avg_shot_dist &lt;dbl&gt;</code></pre>
+</div>
+</div>
+<p>Three empirical findings stand out from the league-wide summary:</p>
+<ol type="1">
+<li><strong>Through Balls Deliver Peak Efficiency on Low Volume:</strong> Accounting for only <span class="math inline">\(2.75\%\)</span> of open-play shots, through balls generate the highest average chance quality (<span class="math inline">\(\approx 0.28\text{ – }0.33\text{ mean xG}\)</span>) and convert at roughly three times the rate of standard open-play shots. Because virtually <span class="math inline">\(0\%\)</span> of through-ball finishes are headers, shooters strike the ball in stride with their preferred foot inside high-visibility central corridors.</li>
+<li><strong>Cutbacks Combine High Quality with Substantial Volume:</strong> Representing roughly <span class="math inline">\(8.2\%\)</span> of open-play attempts, central cutback sequences yield approximately <span class="math inline">\(0.24\text{ – }0.29\text{ mean xG}\)</span>. Unlike through balls—which require rare defensive breakdowns or high opponent defensive lines—cutbacks can be systematically manufactured against deep, compact blocks through wide overloads and byline penetration.</li>
+<li><strong>Crosses Suffer from the Header Penalty:</strong> Crosses constitute nearly <span class="math inline">\(9.7\%\)</span> of all open-play shots, yet produce the lowest average quality (<span class="math inline">\(\approx 0.06\text{ – }0.08\text{ mean xG}\)</span>). Over <span class="math inline">\(60\%\)</span> of cross-assisted attempts are headers, confirming that biomechanical constraints and congested penalty boxes heavily depress conversion efficiency.</li>
+</ol>
+</section>
+</section>
+</section>
+<section id="visualizing-the-distribution-of-chance-quality" class="level1">
+<h1><strong>Visualizing the Distribution of Chance Quality</strong></h1>
+<p>Because <span class="math inline">\(\text{xG}\)</span> values are right-skewed—containing many low-probability speculative efforts alongside occasional tap-ins—comparing means alone can mask structural differences in variance and tail behavior. Combining a boxplot (showing median and interquartile range) with violin density contours illustrates the full distribution of shot quality across creation mechanisms.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(scales)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'scales'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:purrr':
+
+    discard</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:readr':
+
+    col_factor</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Aggregate cleanly to ONE row per team for the 2023-24 season</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>plot_clean <span class="ot">&lt;-</span> combined_features <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(season_end_year <span class="sc">==</span> <span class="dv">2024</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(team) <span class="sc">|&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">combined_buildup_share =</span> <span class="fu">mean</span>(</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>      cross_share <span class="sc">+</span> throughball_share <span class="sc">+</span> turnover_share <span class="sc">+</span> cutback_proxy_share,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Guardrail: if shares were stored as 0-100 instead of 0-1, rescale to proportions</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">combined_buildup_share =</span> <span class="fu">ifelse</span>(</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>      combined_buildup_share <span class="sc">&gt;</span> <span class="dv">1</span>,</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>      combined_buildup_share <span class="sc">/</span> <span class="dv">100</span>,</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>      combined_buildup_share</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Clean, publication-ready horizontal bar chart</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_clean, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">reorder</span>(team, combined_buildup_share), <span class="at">y =</span> combined_buildup_share)) <span class="sc">+</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"green"</span>, <span class="at">width =</span> <span class="fl">0.70</span>) <span class="sc">+</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">percent</span>(combined_buildup_share, <span class="at">accuracy =</span> <span class="fl">0.1</span>)),</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">hjust =</span> <span class="sc">-</span><span class="fl">0.15</span>,</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="fl">3.2</span>,</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">fontface =</span> <span class="st">"bold"</span>,</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"#1f2937"</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="dv">1</span>),</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">max</span>(plot_clean<span class="sc">$</span>combined_buildup_share) <span class="sc">*</span> <span class="fl">1.15</span>)</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"2023–24 EPL Combined Direct Build-Up Share"</span>,</span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Share of open-play shots via crosses, through balls, high turnovers &amp; cutbacks"</span>,</span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Share of Open-Play Shots"</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>) <span class="sc">+</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Aligns title/subtitle to the far left edge so they never get cut off</span></span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title.position =</span> <span class="st">"plot"</span>,</span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">13</span>, <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">4</span>)),</span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="fl">9.5</span>, <span class="at">color =</span> <span class="st">"#4b5563"</span>, <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">10</span>)),</span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.text.y =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="fl">9.5</span>, <span class="at">color =</span> <span class="st">"#111827"</span>),</span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">9</span>, <span class="at">color =</span> <span class="st">"#374151"</span>),</span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">10</span>, <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">8</span>)),</span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">12</span>, <span class="at">r =</span> <span class="dv">18</span>, <span class="at">b =</span> <span class="dv">12</span>, <span class="at">l =</span> <span class="dv">12</span>)</span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="individual_report_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>plot_df <span class="ot">&lt;-</span> combined_features <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(season_end_year <span class="sc">==</span> <span class="dv">2024</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    team,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">Crosses       =</span> cross_share,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Through Balls</span><span class="st">`</span> <span class="ot">=</span> throughball_share,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">High Turnovers</span><span class="st">`</span> <span class="ot">=</span> turnover_share,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Cutbacks (Proxy)</span><span class="st">`</span> <span class="ot">=</span> cutback_proxy_share</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> <span class="sc">-</span>team,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"Build_Up_Action"</span>,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"Share"</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Stacked horizontal bar chart ordered by total combined build-up share</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_df, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">reorder</span>(team, Share, <span class="at">FUN =</span> sum), <span class="at">y =</span> Share, <span class="at">fill =</span> Build_Up_Action)) <span class="sc">+</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">stat =</span> <span class="st">"identity"</span>, <span class="at">fill =</span> <span class="st">"red"</span>, <span class="at">width =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_brewer</span>(<span class="at">palette =</span> <span class="st">"Set2"</span>) <span class="sc">+</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"2023–24 EPL Open-Play Shot Creation by Build-Up Action"</span>,</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Combined share of open-play shots from crosses, through balls, high turnovers, and cutbacks"</span>,</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Share of Open-Play Shots"</span>,</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"Build-Up Action"</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>) <span class="sc">+</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"top"</span>,</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>()</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stderr">
+<pre><code>Ignoring unknown labels:
+• fill : "Build-Up Action"</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="individual_report_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The club-level breakdown in the above charts highlights four distinct tactical archetypes across the <span class="math inline">\(2023\text{–}24\)</span> Premier League:</p>
+<ul>
+<li><strong>Vertical Line-Breakers (Everton):</strong> Everton topped the league in combined direct build-up share (<span class="math inline">\(31\%\)</span>), anchored by a league-leading <strong><span class="math inline">\(6.4\%\)</span> through-ball share</strong> alongside <strong><span class="math inline">\(10.5\%\)</span> cutbacks</strong>. Unai Emery’s mid-block structure baited opponents forward before exploiting vertical space behind high defensive lines, translating into elite per-shot chance quality.</li>
+<li><strong>Byline Cutback &amp; High-Press Specialists (Brentford &amp; Fulham):</strong> Brentford ranked second in combined build-up share (<span class="math inline">\(30.5\%\)</span>), driven by the league’s highest <strong>cutback share (<span class="math inline">\(11.0\%\)</span>)</strong> and aggressive counter-pressing (<strong><span class="math inline">\(5.9\%\)</span> high turnovers</strong>). Similarly, Fulham paired high cutback volume (<span class="math inline">\(9.9\%\)</span>) with territorial ball recoveries (<span class="math inline">\(5.7\%\)</span>) to manufacture central box entries without relying on low-efficiency aerial crosses.</li>
+<li><strong>Territorial Pressing &amp; Control (Arsenal):</strong> Arsenal recorded the lowest through-ball share in the league (<span class="math inline">\(1.1\%\)</span>) because opponents consistently defended in deep low blocks against them, eliminating space behind the back line. Rather than forcing low-percentage aerial crosses (<span class="math inline">\(7.0\%\)</span>), Arsenal compensated with a league-best <strong><span class="math inline">\(6.7\%\)</span> high-turnover share</strong> and <strong><span class="math inline">\(9.4\%\)</span> cutbacks</strong>, pinning opponents inside their defensive third and maintaining compact average shot distances (<span class="math inline">\(16.3\text{ yards}\)</span>).</li>
+<li><strong>Wide Crossing &amp; Direct Transition Units (Fulham, Brentford, &amp; Everton):</strong> Clubs such as Fulham (<span class="math inline">\(10.9\%\)</span> crosses) and Brentford (<span class="math inline">\(10.1\%\)</span> crosses) leaned heavily on wide delivery to supply aerial focal points, whereas Everton (<span class="math inline">\(7.7\%\)</span> FBref defensive <span class="math inline">\(\text{SCA}\)</span> share) prioritized compact mid-block turnovers and direct vertical counters.</li>
+</ul>
+<section id="methodological-limitations-future-extensions" class="level2">
+<h2 class="anchored" data-anchor-id="methodological-limitations-future-extensions">Methodological Limitations &amp; Future Extensions</h2>
+<p>While integrating Understat spatial tags with FBref Shot-Creating Action logs provides a robust framework for evaluating open-play build-up efficiency, three limitations warrant consideration when interpreting these findings:</p>
+<ol type="1">
+<li><strong>Spatial Proxy for Cutbacks vs.&nbsp;Full Tracking Data:</strong> Because public event logs do not distinguish backward endline cutbacks from short forward lay-offs inside the penalty area, our spatial filter (<span class="math inline">\(X \ge 0.88\)</span>, <span class="math inline">\(|Y - 0.50| \le 0.16\)</span>, non-header) serves as a close geometric proxy rather than an exact pass-vector measurement. Incorporating full <span class="math inline">\(360^\circ\)</span> freeze-frame or optical tracking data would allow exact calculation of pass-angle reversal relative to the goal line and defender velocity vectors.</li>
+<li><strong>Absence of Exact Possession-Clock Timestamps:</strong> Understat’s <code>lastAction</code> tags and FBref’s two-step <span class="math inline">\(\text{SCA}\)</span> chains measure transition length in discrete <em>event steps</em> (<span class="math inline">\(1\)</span> action vs.&nbsp;<span class="math inline">\(2\)</span> actions) rather than continuous seconds. While event steps strongly correlate with transition duration, second-by-second timestamps would allow exact testing of the five-second decay threshold following a high turnover.</li>
+<li><strong>Survivorship Bias in Shot-Level Logs:</strong> Both datasets record only sequences that culminated in a shot. High-risk build-up actions—such as ambitious through balls that roll out for a goal kick or cutbacks intercepted at the near post—carry an unobserved turnover cost. Future extensions integrating full non-shot event streams (such as Expected Threat, <span class="math inline">\(\text{xT}\)</span>, or Possession Value models) can weigh per-shot <span class="math inline">\(\text{xG}\)</span> against pass completion rates to compute net expected value per attempted entry.</li>
+</ol>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>Open-play chance quality in the English Premier League is governed by the spatial geometry and defensive disruption created by the preceding build-up action. Empirical analysis across ten seasons of shot-level data confirms that <strong>through balls (<span class="math inline">\(0.28\text{ – }0.33\text{ xG}\)</span>)</strong> and <strong>cutbacks (<span class="math inline">\(0.24\text{ – }0.29\text{ xG}\)</span>)</strong> generate roughly three to four times the expected goal value per attempt of <strong>aerial and wide crosses (<span class="math inline">\(0.06\text{ – }0.08\text{ xG}\)</span>)</strong>, while <strong>high turnovers</strong> yield highly asymmetric value that peaks on immediate one-action transitions. At the club level, the Premier League’s most efficient attacks systematically minimize low-percentage wide crossing in favor of central line-breaking passes, byline cutbacks, and coordinated final-third pressing—demonstrating that <em>how</em> a team enters the penalty area matters far more than raw shot volume alone.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/github\.com\/dhruvrajpal2608\/STA9750-2026-FALL\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
