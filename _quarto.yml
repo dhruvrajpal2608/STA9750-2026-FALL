@@ -23,7 +23,7 @@ website:
             text: 'MP03: Where My People At'
           - href: mp04.qmd
           - href: individual_report.qmd
-          - text: 'Project xGAnalytics'
+          - text: 'Project: xGAnalytics'
             
 format: 
   html:
