@@ -13,7 +13,7 @@ website:
     contents:
       - href: index.qmd
         text: 'Overview'
-      - section: 'Mini-Projects'
+      - section: 'Projects'
         contents:
           - href: mp01.qmd
             text: 'MP01: Netflix Engagement Report'
@@ -22,7 +22,7 @@ website:
           - href: mp03.qmd
             text: 'MP03: Where My People At'
           - href: mp04.qmd
-          - text: 'Going for the Gold'
+          - text: 'MP04: Going for the Gold'
           - href: individual_report.qmd
           - text: 'Project: xGAnalytics'
             
