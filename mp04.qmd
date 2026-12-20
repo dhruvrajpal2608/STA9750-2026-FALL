@@ -562,9 +562,6 @@ Below is a step-by-step schematic workflow showing how these methods work in gen
 
 ```{r}
 #| code-fold: true
-#| label: fig-sim-flowchart
-
-#| fig-cap: General workflow for simulation-based hypothesis testing (infer pipeline).
 
 library(DiagrammeR)
 
