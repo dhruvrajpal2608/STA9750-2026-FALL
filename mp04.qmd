@@ -561,12 +561,12 @@ Computationally intensive hypothesis tests—such as permutation tests, bootstra
 Below is a step-by-step schematic workflow showing how these methods work in general:
 
 ```{r}
+#| label: fig-sim-flowchart
+#| code-fold: true
+#| fig-cap: General workflow for simulation-based hypothesis testing (infer pipeline).
+
 library(DiagrammeR)
 
-#| code-fold: true
-#| label: fig-sim-flowchart
-#| fig-cap: "General workflow for simulation-based hypothesis testing (infer pipeline)."
-#| echo: false
 
 
 
