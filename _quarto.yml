@@ -1,0 +1,37 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "STA 9750 Projects"
+  description:
+    Course Projects for STA 9750 at Baruch College
+  site-url: "https://github.com/dhruvrajpal2608/STA9750-2026-FALL/"
+  navbar:
+    background: primary
+  sidebar:
+    style: 'docked'
+    search: true
+    contents:
+      - href: index.qmd
+        text: 'Overview'
+      - section: 'Projects'
+        contents:
+          - href: mp01.qmd
+            text: 'Netflix Engagement Report'
+          - href: mp02.qmd
+            text: 'US Public Transit Systems'
+          - href: mp03.qmd
+            text: 'Where My People At'
+          - href: mp04.qmd
+          - text: 'Just the Fact(-Check)s, Ma’am!'
+          - href: individual_report.qmd
+          - text: 'Project: xGAnalytics'
+            
+format: 
+  html:
+    theme: Journal
+    toc: true
+
+editor:
+  mode: source

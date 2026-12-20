@@ -1,0 +1,680 @@
+
+---
+title: "Just the Fact(-Check)s, Ma’am!"
+---
+  
+
+
+
+## **1. Final CES Estimates- CES Total Nonfarm Payroll** 
+
+Downloading the **CES Total Nonfarm Payroll (Seasonally Adjusted)** directly from the BLS website using the replicate functionality from the BLS data viewer(under the hood).
+
+
+```{r}
+#| code-fold: true
+
+library(httr2)
+library(rvest)
+library(dplyr)
+library(tidyr)
+library(lubridate)
+library(gt)
+
+# 1. Build and send the POST request to the BLS SurveyOutputServlet
+
+bls_resp <- request("https://data.bls.gov/pdq/SurveyOutputServlet") |>
+  req_method("POST") |>
+  req_body_form(
+    request_action    = "get_data",
+    reformat          = "true",
+    from_results_page = "true",
+    from_year         = "1979",
+    to_year           = "2026",
+    `Go.x`            = "10",
+    `Go.y`            = "10",
+    initial_request   = "false",
+    data_tool         = "surveymost",
+    series_id         = "CES0000000001",
+    original_annualAveragesRequested = "false"
+  ) |>
+  req_headers(
+    `User-Agent` = "Mozilla/5.0 (compatible; R httr2)"
+  ) |>
+  req_perform()
+
+bls_html <- resp_body_html(bls_resp)
+
+raw_table <- bls_html |>
+  html_element("table.regular-data") |>
+  html_table()
+
+ces_nonfarm <- raw_table |>
+  filter(grepl("^\\d{4}$", as.character(Year))) |>
+  pivot_longer(
+    cols = -Year,
+    names_to = "month",
+    values_to = "level"
+  ) |>
+  mutate(
+    level = as.numeric(gsub("[^0-9.-]", "", as.character(level))),
+    date = ym(paste(Year, month))
+  ) |>
+  filter(
+    !is.na(level),
+    date >= as.Date("1979-01-01"),
+    date <= as.Date("2026-07-01")
+  ) |>
+  select(date, level) |>
+  arrange(date)
+
+ces_nonfarm |>
+  head() |>
+  gt() |>
+  tab_style(
+    style = cell_text(weight = "bold"),
+    locations = cells_column_labels()
+  ) 
+
+
+```
+
+
+## **2. CES Revisions- CES Revisions Tables**
+
+Scraping the the BLS historical revisions page (*https://www.bls.gov/web/empsit/cesnaicsrev.htm*) gives the following table after performing Data cleaning and filtering the results for the year starting from 1979 till 2026.
+
+```{r}
+#| code-fold: true
+
+
+library(httr2)
+library(rvest)
+library(dplyr)
+library(purrr)
+library(lubridate)
+
+rev_resp <- request("https://www.bls.gov/web/empsit/cesnaicsrev.htm") |>
+  req_headers(
+    `User-Agent` = "Mozilla/5.0 (compatible; R httr2)"
+  ) |>
+  req_perform()
+
+rev_html <- resp_body_html(rev_resp)
+
+extract_year_revisions <- function(yr) {
+  tbl_node <- rev_html |> html_element(paste0("table#", yr, " tbody"))
+  
+  if (is.na(tbl_node)) {
+    return(tibble())
+  }
+  
+  tbl_node |>
+    html_table(header = FALSE) |>
+    slice_head(n = 12) |>
+    select(
+      month_name = 1,
+      year       = 2,
+      original   = 3,
+      final      = 5
+    ) |>
+    mutate(
+      month_clean = gsub("\\.", "", month_name),
+      date        = ym(paste(year, month_clean)),
+      original    = as.numeric(gsub("[^0-9.-]", "", as.character(original))),
+      final       = as.numeric(gsub("[^0-9.-]", "", as.character(final))),
+      revision    = final - original
+    ) |>
+    select(date, original, final, revision)
+}
+
+ces_revisions <- map_dfr(1979:2026, extract_year_revisions) |>
+  filter(
+    !is.na(date),
+    !is.na(original),
+    !is.na(final),
+    date >= as.Date("1979-01-01"),
+    date <= as.Date("2026-07-01")
+  ) |>
+  arrange(date)
+
+
+ces_revisions |>
+  head() |>
+  gt() |>
+  tab_style(
+    style = cell_text(weight = "bold"),
+    locations = cells_column_labels()
+  ) |>
+  tab_options(
+    table.width = pct(80)
+  )
+
+
+
+
+```
+
+# **Data Integration and Exploration**
+
+## **3. Data Exploration and Visualization 
+
+Using Join function to Integrate both tables, the following code computes the overall statistics like the center, spread, extremes and proportion of positive revisions across the entire duration i.e. 1979-2026 period.
+
+```{r}
+#| code-fold: true
+
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+library(scales)
+library(gt)
+
+ces_joined <- ces_nonfarm |>
+  inner_join(ces_revisions, by = "date") |>
+  mutate(
+    year = year(date),
+    decade = paste0(floor(year / 10) * 10, "s"),
+    month_label = month(date, label = TRUE, abbr = TRUE),
+    abs_revision = abs(revision),
+    rev_pct_of_level = (revision / level) * 100,
+    rev_pct_of_change = if_else(final != 0, (abs_revision / abs(final)) * 100, NA_real_),
+    is_positive = revision > 0
+  ) |>
+  arrange(date)
+
+```
+```{r}
+#| code-fold: true
+
+overall_stats <- ces_joined |>
+  summarise(
+    n_months = n(),
+    mean_rev = mean(revision, na.rm = "TRUE"),
+    median_rev = median(revision, na.rm = "TRUE"),
+    sd_rev = sd(revision, na.rm = "TRUE"),
+    mean_abs_rev = mean(abs_revision, na.rm = "TRUE"),
+    mean_abs_pct_level = mean(abs(rev_pct_of_level), na.rm = "TRUE"),
+    pct_positive = mean(is_positive, na.rm = "TRUE") * 100,
+    largest_upward = max(revision, na.rm = "TRUE"),
+    largest_downward = min(revision, na.rm = "TRUE")
+    
+  )
+
+overall_stats |>
+  gt() |>
+  fmt_number(columns = c(mean_rev, median_rev, sd_rev, mean_abs_rev, pct_positive), decimals = 2) |>
+  fmt_number(columns = mean_abs_pct_level, decimals = 4) |>
+  tab_style(
+    style = cell_text(weight = "bold"),
+    locations = cells_column_labels()
+  )
+
+
+```
+
+
+### **Largest Upward & Downward Revisions**
+
+Finds the specific months where the BLS 3rd estimate differed most sharply from the 1st estimate.
+
+```{r}
+#| code-fold: true
+
+extreme_revisions <- bind_rows(
+  ces_joined |> slice_max(revision, n = 5) |> mutate(type = "Largest Upward"),
+  ces_joined |> slice_min(revision, n = 5) |> mutate(type = "Largest Downward")
+) |>
+  select(type, date, level, original, final, revision)
+
+extreme_revisions |>
+  gt() |>
+  tab_style(
+    style = cell_text(weight = "bold"),
+    locations = cells_column_labels()
+  ) |>
+  tab_options(
+    table.width = pct(85)
+  )
+
+
+```
+
+### **Breakdown by Decade**
+
+table showing whether revisions have grown smaller (in absolute or relative terms) over time.
+
+```{r}
+#| code-fold: true
+
+decade_stats <- ces_joined |>
+  group_by(decade) |>
+  summarise(
+    n_months = n(),
+    mean_revision = mean(revision, na.rm = "TRUE"),
+    mean_abs_revision = mean(abs_revision, na.rm = "TRUE"),
+    mean_abs_percent_level = mean(abs(rev_pct_of_level), na.rm = "TRUE"),
+    percent_positive = mean(is_positive, na.rm = "TRUE") * 100
+  )
+
+decade_stats |>
+  gt() |>
+  fmt_number(columns = c(mean_revision, mean_abs_revision, percent_positive), decimals = 2) |>
+  fmt_number(columns = mean_abs_percent_level, decimals = 4) |>
+  tab_style(
+    cell_text(weight = "bold"),
+    locations = cells_column_labels()
+  ) |>
+  tab_options(
+    table.width = pct(85)
+  )
+
+  
+```
+
+### **Visual Analysis**
+
+**CES Revisions Over Time**
+
+The Graph highlights how volatile revisions were in the late 1970s/early 1980s and during major shocks (such as 2020), while staying centered near zero in calmer periods.
+
+```{r}
+#| code-fold: true
+
+ggplot(ces_joined, aes(x = date, y = revision)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
+  geom_col(aes(fill = revision > 0), width = 31, alpha = 0.85, show.legend = FALSE) +
+  scale_fill_manual(values = c("TRUE" = "#2E86AB", "FALSE" = "#C73E1D")) +
+  labs(
+    title = "CES Total Nonfarm Payroll Revisions (1979–2025)",
+    subtitle = "3rd (Final) minus 1st (Original) monthly estimate, in thousands of jobs",
+    x = "Year",
+    y = "Revision (Thousands)"
+    ) +
+  theme_minimal(base_size = 12)
+
+```
+
+**Absolute Revision as % of Total Employment Level**
+
+Because the U.S. labor force has grown substantially since 1979, dividing the absolute revision by level shows whether revisions are actually smaller relative to the economy's size.
+
+```{r}
+#| code-fold: true
+
+ggplot(ces_joined, aes(x = date, y = abs(rev_pct_of_level))) +
+  geom_line(colour = "#3B6064", alpha = 0.5) +
+  geom_smooth(method = "loess", span = 0.25, colour = "#E07A5F", linewidth = 1, se = FALSE) +
+  scale_y_continuous(labels = label_percent(scale = 1)) +
+  labs(
+    title = "Magnitude of CES Revisions Relative to Total Payroll Level",
+    subtitle = "Absolute revision divided by total nonfarm employment (LOESS trend in orange)",
+    x = "Year",
+    y = "|Revision| as % of Payroll Level"
+  ) +
+  theme_minimal(base_size = 12)
+  
+
+
+```
+
+**Distribution of Revisions by Month of the Year**
+
+Checks for seasonality, whether certain months consistently experience larger revisions.
+
+```{r}
+#| code-fold: true
+
+ggplot(ces_joined, aes(x = month_label, y = abs_revision)) +
+  geom_boxplot(fill = "#5B8E7D", alpha = 0.65, outlier.alpha = 0.4) +
+  labs(
+    title = "Distribution of Absolute CES Revisions by Month",
+    subtitle = "Checking for seasonal patterns in revision magnitude (1979–2025)",
+    x = "Month",
+    y = "Absolute Revision (Thousands)"
+  ) +
+  theme_minimal(base_size = 12)
+```
+**Share of Positive Revisions by Decade**
+
+Visualizes whether initial estimates tend to systematically understate or overstate job growth across decades.
+
+```{r}
+#| code-fold: true
+
+ggplot(decade_stats, aes(x = decade, y = percent_positive)) +
+  geom_col(fill = "#4A6FA5", width = 0.65) +
+  geom_hline(yintercept = 50, linetype = "dashed", color = "gray30") +
+  geom_text(aes(label = sprintf("%.1f%%", percent_positive)), vjust = -0.5, size = 3.5) +
+  scale_y_continuous(limits = c(0, 80), labels = label_percent(scale = 1)) +
+  labs(
+    title = "Percentage of Positive CES Revisions by Decade",
+    subtitle = "Dashed line marks 50% (no directional skew)",
+    x = "Decade",
+    y = "Months with Upward Revision (%)"
+  ) +
+  theme_minimal(base_size = 12)
+
+
+```
+
+## **4. Statistical Inference**
+
+**Is the Average CES Revision Different from Zero?**
+
+- Null hypothesis ($H_0$): $\mu_{\text{revision}} = 0$
+- Alternative hypothesis ($H_a$): $\mu_{\text{revision}} \neq 0$ (two-sided)
+
+```{r}
+#| code-fold: true
+
+mean_test_base <- t.test(ces_joined$revision, mu = 0, alternative = "two.sided")
+
+mean_test_base
+```
+
+**Do Positive Revisions Happen More Than 50% of the Time?**
+
+- Null hypothesis ($H_0$): $p_{\text{positive}} = 0.50$
+- Alternative hypothesis ($H_a$): $p_{\text{positive}} > 0.50$ (one-sided)
+
+```{r}
+#| code-fold: true
+
+n_pos <- sum(ces_joined$revision > 0, na.rm = TRUE)
+n_total <- sum(!is.na(ces_joined$revision))
+
+prop_test_base <- prop.test(
+  x = n_pos,
+  n = n_total,
+  p = 0.5,
+  alternative = "greater"
+)
+
+prop_test_base
+
+
+```
+**Has the fraction of negative revisions increased post-2000?**
+
+```{r}
+#| code-fold: true
+
+ces_post2000 <- ces_joined |>
+  mutate(
+    period = if_else(year >= 2000, "Post-2000(2000-2026)", "Pre-2000(1979-1999"),
+    is_negative = if_else(revision < 0, "negative", "non-negative")
+  )
+
+
+neg_summary <- ces_post2000 |>
+  group_by(period) |>
+  summarise(
+    n_months = n(),
+    n_negative = sum(revision < 0, na.rm = TRUE),
+    frac_negative = mean(revision < 0, na.rm = TRUE),
+    percent_negative = frac_negative * 100
+  )
+
+neg_summary |>
+  gt() |>
+  tab_style(
+    cell_text(weight = "bold"),
+    locations = cells_column_labels()
+  ) |>
+  tab_options(
+    table.width = pct(85)
+  )
+
+
+```
+
+
+**$H_0: p_{\text{post}} = p_{\text{pre}}$ vs. $H_a: p_{\text{post}} > p_{\text{pre}}$**
+ 
+```{r}
+#| code-fold: true
+
+library(infer)
+
+neg_prop_test <- ces_post2000 |>
+  prop_test(
+    formula = is_negative ~ period,
+    order = c("Post-2000(2000-2026)", "Pre-2000(1979-1999"),
+    success = "negative",
+    alternative = "greater"
+  )
+
+neg_prop_test |>
+  mutate(
+    ci95 = sprintf("[%3f, %.3f]", lower_ci, upper_ci),
+    decision = if_else(p_value < 0.05, "Reject H₀", "Fail to reject H₀")
+  ) |>
+  select(statistic, chisq_df, p_value, ci95, decision) |>
+  gt() |>
+  tab_header(
+    title = md("**Two-Sample Proportion Test: Negative CES Revisions**"),
+    subtitle = "Comparing Post-2000 (2000–2025) vs. Pre-2000 (1979–1999) — One-sided test (greater)"
+  ) |>
+  cols_label(
+    statistic = "Chi-Sq Statistic",
+    chisq_df = "df",
+    p_value = "p-value",
+    ci95 = "95% CI (Diff)",
+    decision = "Decision (ɑ = 0.05)"
+  ) |>
+  fmt_number(columns = statistic, decimals = 3) |>
+  fmt_integer(columns = chisq_df) |>
+  fmt_number(columns = p_value, decimals = 4) |>
+  tab_style(
+    cell_text(weight = "bold"),
+    locations = cells_column_labels()
+  ) |>
+  cols_align(align = "center", columns = everything()) |>
+  tab_options(
+    table.width = pct(85),
+    column_labels.padding.horizontal = px(18),
+    data_row.padding.horizontal = px(18)
+  ) |>
+  tab_source_note(
+    source_note = "H₀: p_post = p_pre | Hₐ: p_post > p_pre"
+  )
+
+
+```
+
+
+```{r}
+#| code-fold: true
+
+ggplot(neg_summary, aes(x = period, y = percent_negative, fill = period)) +
+  geom_col(width = 0.55, show.legend = FALSE) +
+  geom_hline(yintercept = 50, linetype = "dashed", color = "gray35") +
+  geom_text(aes(label = sprintf("%.1f%%", percent_negative)), vjust = -0.5, size = 4) +
+  scale_fill_manual(values = c("#4A6FA5", "#C73E1D")) +
+  scale_y_continuous(limits = c(0, 70), labels = label_percent(scale = 1)) +
+  labs(
+    title = "Share of Negative CES Monthly Revisions: Pre-2000 vs. Post-2000",
+    subtitle = "Percentage of months where Final (3rd) < Original (1st) estimate",
+    x = NULL,
+    y = "Negative Revisions (%)"
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+## **5. Fact Check BLS Revisions**
+
+**President Donald Trump**
+
+The Claim:
+On August 1, 2025, after the BLS revised May and June 2025 payroll gains sharply downward (-125,000 for May and −133,000 for June), President Donald Trump fired Dr. Erika McEntarfer and stated that "the numbers were phony, just like they were before the election" and claimed those "RIGGED" and "FAKE political numbers" were deliberately concocted to undercut him.
+
+PolitiFact Rating: Pants on Fire
+
+**Supporting Evidence from the Analysis**
+Statistics from Task 3 (CES Revisions, Jan 1979 – July 2026)
+- **Long-run mean revision (mean_rev) & median revision (median_rev)**: Across the entire 1979–2026 dataset (570 months), the BLS monthly revision (3rd minus 1st estimate) centers closely around zero rather than showing systematic partisan bias.
+- **Extreme revisions (largest_upward / largest_downward)**: Downward revisions of −125,000 to −133,000 are large—and among the steepest single-month revisions outside major recessions like 2020—yet historically, massive revisions (both upward and downward) have occurred under both Democratic and Republican administrations whenever the economy hits turning points (such as 1980–1983 and 2020).
+- **Relative magnitude (mean_abs_pct_level)**: When scaled against total U.S. nonfarm employment (level), modern monthly revisions represent a tiny fraction of total payrolls—typically well below 0.1% of the workforce.
+
+**Visualizations from Task 3**:
+
+    Graph(CES Total Nonfarm Payroll Revisions, 1979–2026): Shows revisions oscillating above and below zero across every presidential administration for 46 years, demonstrating that downward and upward corrections are normal statistical artifacts rather than a one-sided partisan scheme.
+
+    Graph(Magnitude of CES Revisions Relative to Total Payroll Level): Demonstrates that relative to the size of the modern labor force, the absolute revision error has actually declined over the decades despite recent cyclical spikes.
+    
+**Hypothesis Test**: One-sample t-test on the mean revision ($H_0: \mu_{\text{revision}} = 0$ vs. $H_a: \mu_{\text{revision}} \neq 0$): Testing whether the average CES revision deviates significantly from zero evaluates whether the BLS systematically over- or understates initial job growth. Coupled with no documentary evidence of manipulation by Dr. McEntarfer—and the fact that career economists use a transparent, automated birth-death model—the statistical evidence rejects the claim that the numbers are "phony" or intentionally rigged.
+
+
+**Sen. Roger Marshall (R-Kan.)**
+
+The Claim:
+Following the dismissal, Sen. Roger Marshall praised the removal on X, writing: "I have been raising concerns for the past year about inaccurate job numbers put out by Dr. Erika McEntarfer."
+
+PolitiFact Rating: Half True
+
+**Supporting Evidence from Your Analysis**
+
+- **Statistics from Task 3**:
+
+Standard deviation & absolute revision (sd_rev, mean_abs_rev): The recent downward revisions of −125,000 and −133,000 are substantially larger than the historical average absolute revision (mean_abs_rev), meaning initial reports in mid-2025 indeed experienced high volatility compared to calm expansion years.
+
+- **Decade breakdown**: The share of positive vs. negative revisions shifts noticeably across decades and business cycles—confirming that accuracy fluctuates with economic turbulence and declining employer survey response rates rather than being uniformly "wrong" under one commissioner.
+
+
+- **Normalized error**: Although raw job counts look alarming in headlines, dividing the revision by level shows that the percentage error relative to total U.S. employment remains very small by 1979–1989 standards.
+
+**Visualizations**:
+
+    Plot(Distribution of Absolute CES Revisions by Month): Shows noticeable month-to-month spread and outliers across all calendar years, illustrating that large initial estimation errors are an inherent feature of early CES survey collection.
+
+    Plot(Percentage of Positive CES Revisions by Decade): Highlights how the balance of upward and downward revisions changes across decades, showing that recent negative clusters are not unprecedented in BLS history.
+    
+    
+    
+**Hypothesis Test**: Two-sample proportion test comparing negative revisions pre-2000 vs. post-2000 ($H_0: p_{\text{post}} = p_{\text{pre}}$ vs. $H_a: p_{\text{post}} > p_{\text{pre}}$) using infer::prop_test(): Tests whether the fraction of negative revisions has statistically increased over time. Using this test directly assesses whether "inaccurate / downward-biased" reports represent a statistically significant structural shift post-2000 rather than normal cyclical variation.   
+    
+## **Extra Credit (Flow Chart)**
+
+Computationally intensive hypothesis tests—such as permutation tests, bootstrap tests, and randomization tests—replace theoretical probability formulas (like the t- or chi-square distribution) with repeated simulation. Instead of assuming your data follows a bell curve, you ask the computer: "If the null hypothesis were actually true, how often would random chance produce a result as extreme as what we observed?"
+
+Below is a step-by-step schematic workflow showing how these methods work in general:
+
+```{r}
+library(DiagrammeR)
+
+#| code-fold: true
+#| label: fig-sim-flowchart
+#| fig-cap: "General workflow for simulation-based hypothesis testing (infer pipeline)."
+#| echo: false
+
+
+
+grViz("
+digraph sim_hypothesis_test {
+
+  # Overall graph layout
+  graph [
+    layout = dot,
+    rankdir = TB,
+    fontname = 'Helvetica',
+    nodesep = 0.5,
+    ranksep = 0.55,
+    bgcolor = 'transparent'
+  ]
+
+  # Default node styling
+  node [
+    shape = box,
+    style = 'rounded,filled',
+    fontname = 'Helvetica',
+    fontsize = 11,
+    color = '#3B6064',
+    fillcolor = '#F4F7F8',
+    penwidth = 1.4,
+    margin = '0.2,0.12'
+  ]
+
+  # Default edge styling
+  edge [
+    color = '#4A6FA5',
+    penwidth = 1.4,
+    arrowsize = 0.8
+  ]
+
+  # Define nodes
+  start [
+    label = '1. Observed Data\n(specify response ~ explanatory)',
+    fillcolor = '#E3F2FD',
+    color = '#1565C0'
+  ]
+
+  obs [
+    label = '2. Observed Statistic\n(calculate stat_obs benchmark)',
+    fillcolor = '#E3F2FD',
+    color = '#1565C0'
+  ]
+
+  null_world [
+    label = '3. Assume Null Hypothesis (H₀)\n(hypothesize: independence or point null)',
+    fillcolor = '#FFF8E1',
+    color = '#F9A825'
+  ]
+
+  sim [
+    label = '4. Generate Simulated Worlds\nRepeat 1,000–10,000×\n(permute / bootstrap / draw)',
+    fillcolor = '#FFF8E1',
+    color = '#F9A825'
+  ]
+
+  null_dist [
+    label = '5. Build Null Distribution\n(calculate same statistic\nfor each simulated dataset)',
+    fillcolor = '#F3E5F5',
+    color = '#7B1FA2'
+  ]
+
+  pval [
+    label = '6. Compute p-value\nFraction of simulated stats as extreme\nas or more extreme than stat_obs',
+    fillcolor = '#E8F5E9',
+    color = '#2E7D32'
+  ]
+
+  decision [
+    shape = diamond,
+    label = 'p-value < α?',
+    fillcolor = '#ECEFF1',
+    color = '#455A64',
+    margin = '0.15,0.1'
+  ]
+
+  reject [
+    label = 'Reject H₀\n(Evidence against null)',
+    fillcolor = '#FFEBEE',
+    color = '#C62828'
+  ]
+
+  fail [
+    label = 'Fail to Reject H₀\n(Consistent with chance)',
+    fillcolor = '#E8F5E9',
+    color = '#2E7D32'
+  ]
+
+  # Connect nodes
+  start -> obs
+  obs -> null_world [style = dashed, label = '  save stat_obs  ', fontsize = 9]
+  null_world -> sim
+  sim -> null_dist
+  null_dist -> pval
+  obs -> pval [constraint = false, style = dashed, color = '#1565C0', label = '  compare  ', fontsize = 9]
+  pval -> decision
+  decision -> reject [label = ' Yes', fontsize = 9, color = '#C62828']
+  decision -> fail [label = ' No', fontsize = 9, color = '#2E7D32']
+}
+")
+
+```
+
+## **AI Usage**
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+Google Gemini was used to help write the code for EDA. Also, generative AI was used to brainstorm Ideas.
+
